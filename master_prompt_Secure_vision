@@ -1,0 +1,45 @@
+Master Prompt for qumarionix mobile application
+
+create a mobile application for Secure_Vision, using flutter. this application should parse the images provided. 
+
+company name : Secure_Vision 
+
+
+
+follow the bolow instructions 
+1. This is a human hand written image, so parse the very accurately and ensure vernacularity and native language as appropriate.
+2. Give me a two line summary of the image followed  by very precise content without missing even a single charcter
+3. The parsing should be 100 percent accurate 
+4. Give the confidence score of your ananlysis
+5. Use a modern web styling and attractive UX and intuitive design and experience.
+6. Have a audio button to read out all the messages as accordingly and use a right template 
+7. Follow all the best practices, ensure security and performance and sovereignity at all levels without any compermise including data, configurations, credentials, and all related
+8. Have toggle buttons for tamil and hindi and display the ouptut in the respective languages 
+9. Have a multiple input boxes to upload a multiple images for analysis  by having proper add image button. start with atleast one image input upload box
+10. Have another functionality for recording voice memo and converting in to text content and followinhg all the above guide lines 
+11. Use the following credential and use the best model as suitable 
+gemini AI  key :  AIzaSyA7oGlXXkoAHAY1p-Nqy_urVG8DK_L37Bw
+12. Build the appplication test for all the functionality with sample data and ensure no link is broken. 
+13. Create a logo folder and place the attached logo and create  the application branding and styling as per the provided company logo and create all the features of the application as accordingly.
+13. Ensure appropriate logging and friendly contextual user friendly error messages rather than techinical
+13. Deploy the application in vercel cloud using the following credentials 
+user id : "uZCu2awZpd4lsTVfOBridbT3".
+
+vercel token : P1wZsisSXR5cbG6EVII5VaPV
+
+
+
+
+If you see somanu errors and problems fix every thung test completely and give me a very clean application and pwa responsive application and deploy and launch in vercel and give me the final  application url on the vercel public domain and the final apk.
+
+Donot wait for any approval from me, completely deploy and launch the application, in web, mobile, pwa, mobile app mode as accordingly i want to see only the working applications and single click where i ca see all the features of the application working perfectly. 
+
+i dont want any instructions for me to execute seperately and  do it your self autonomusly and give me the final working working vercel url of the application
+
+
+
+create a image parcing web application for the company 'Secure Vision' when image is uploaded and give a summary and inference and deploy and launch in vercel credential 
+vercel user id : "uZCu2awZpd4lsTVfOBridbT3".
+gemini key : AIzaSyA7oGlXXkoAHAY1p-Nqy_urVG8DK_L37Bw
+ 
+
