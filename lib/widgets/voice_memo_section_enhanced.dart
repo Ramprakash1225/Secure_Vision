@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:secure_vision/services/voice_recorder_service.dart';
 import 'package:secure_vision/services/gemini_service.dart';
-import 'package:secure_vision/services/translation_service.dart';
 import 'package:secure_vision/services/tts_service.dart';
 import 'package:secure_vision/models/analysis_result.dart';
 import 'package:secure_vision/models/meeting_analysis_result.dart';
@@ -15,7 +14,7 @@ enum VoiceMode { shortNote, meeting }
 class VoiceMemoSectionEnhanced extends StatefulWidget {
   final Function(AnalysisResult)? onShortNoteSaved;
   final Function(MeetingAnalysisResult)? onMeetingSaved;
-  
+
   const VoiceMemoSectionEnhanced({
     super.key,
     this.onShortNoteSaved,
@@ -23,14 +22,15 @@ class VoiceMemoSectionEnhanced extends StatefulWidget {
   });
 
   @override
-  State<VoiceMemoSectionEnhanced> createState() => _VoiceMemoSectionEnhancedState();
+  State<VoiceMemoSectionEnhanced> createState() =>
+      _VoiceMemoSectionEnhancedState();
 }
 
 class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
   final VoiceRecorderService _recorderService = VoiceRecorderService();
   final GeminiService _geminiService = GeminiService();
   final TtsService _ttsService = TtsService();
-  
+
   VoiceMode _selectedMode = VoiceMode.shortNote;
   AnalysisResult? _shortNoteResult;
   MeetingAnalysisResult? _meetingResult;
@@ -58,7 +58,8 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
       } else if (!started && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Unable to start recording. Please check microphone permissions.'),
+            content: Text(
+                'Unable to start recording. Please check microphone permissions.'),
             backgroundColor: Colors.red,
           ),
         );
@@ -102,21 +103,22 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
     });
 
     try {
-      final languageProvider = Provider.of<LanguageProvider>(context, listen: false);
+      final languageProvider =
+          Provider.of<LanguageProvider>(context, listen: false);
       final languageCode = languageProvider.locale.languageCode;
-      
+
       if (_selectedMode == VoiceMode.shortNote) {
         AppLogger.info('Processing short voice note: $audioPath');
         final result = await _geminiService.processShortVoiceNote(
           audioPath,
           languageCode: languageCode,
         );
-        
+
         setState(() {
           _shortNoteResult = result;
           _isProcessing = false;
         });
-        
+
         // Notify parent about saved result
         if (mounted && widget.onShortNoteSaved != null) {
           widget.onShortNoteSaved!(result);
@@ -127,12 +129,12 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
           audioPath,
           languageCode: languageCode,
         );
-        
+
         setState(() {
           _meetingResult = result;
           _isProcessing = false;
         });
-        
+
         // Notify parent about saved result
         if (mounted && widget.onMeetingSaved != null) {
           widget.onMeetingSaved!(result);
@@ -144,7 +146,7 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
         _isProcessing = false;
         _errorMessage = _getUserFriendlyError(e);
       });
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -155,7 +157,6 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
       }
     }
   }
-
 
   Future<void> _speakText(String text, String languageCode) async {
     try {
@@ -184,7 +185,7 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
 
   String _getUserFriendlyError(dynamic error) {
     final errorString = error.toString().toLowerCase();
-    
+
     if (errorString.contains('network') || errorString.contains('connection')) {
       return 'Unable to connect to the server. Please check your internet connection and try again.';
     } else if (errorString.contains('api') || errorString.contains('key')) {
@@ -210,7 +211,6 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
     return Consumer<LanguageProvider>(
       builder: (context, languageProvider, _) {
         final targetLang = languageProvider.locale.languageCode;
-        
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -282,9 +282,10 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
                           _selectedMode == VoiceMode.shortNote
                               ? 'Short Voice Note'
                               : 'Meeting Conversation',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                         ),
                         if (_shortNoteResult != null || _meetingResult != null)
                           IconButton(
@@ -295,24 +296,33 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    
+
                     // Recording controls
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         ElevatedButton.icon(
-                          onPressed: _isProcessing ? null : (_isRecording ? _stopRecording : _startRecording),
+                          onPressed: _isProcessing
+                              ? null
+                              : (_isRecording
+                                  ? _stopRecording
+                                  : _startRecording),
                           icon: Icon(_isRecording ? Icons.stop : Icons.mic),
-                          label: Text(_isRecording ? 'Stop Recording' : 'Start Recording'),
+                          label: Text(_isRecording
+                              ? 'Stop Recording'
+                              : 'Start Recording'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _isRecording ? Colors.red : Theme.of(context).colorScheme.primary,
+                            backgroundColor: _isRecording
+                                ? Colors.red
+                                : Theme.of(context).colorScheme.primary,
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 24, vertical: 16),
                           ),
                         ),
                       ],
                     ),
-                    
+
                     if (_isRecording) ...[
                       const SizedBox(height: 16),
                       const Center(
@@ -331,7 +341,7 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
                         ),
                       ),
                     ],
-                    
+
                     if (_isProcessing) ...[
                       const SizedBox(height: 16),
                       const Center(
@@ -344,7 +354,7 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
                         ),
                       ),
                     ],
-                    
+
                     if (_errorMessage != null) ...[
                       const SizedBox(height: 16),
                       Container(
@@ -364,7 +374,7 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
                 ),
               ),
             ),
-            
+
             // Short Note Result
             if (_shortNoteResult != null) ...[
               const SizedBox(height: 24),
@@ -402,7 +412,8 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
     );
   }
 
-  Widget _buildMeetingResultCard(MeetingAnalysisResult result, String targetLang) {
+  Widget _buildMeetingResultCard(
+      MeetingAnalysisResult result, String targetLang) {
     final displaySummary = result.summary;
     final displayContent = result.detailedTranscription;
 
@@ -417,7 +428,8 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: _getConfidenceColor(result.confidenceScore).withValues(alpha: 0.1),
+                color: _getConfidenceColor(result.confidenceScore)
+                    .withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: _getConfidenceColor(result.confidenceScore),
@@ -521,11 +533,13 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: result.popularWords.map((word) => Chip(
-                      label: Text(word),
-                      backgroundColor: Colors.purple.shade50,
-                      side: BorderSide(color: Colors.purple.shade200),
-                    )).toList(),
+                children: result.popularWords
+                    .map((word) => Chip(
+                          label: Text(word),
+                          backgroundColor: Colors.purple.shade50,
+                          side: BorderSide(color: Colors.purple.shade200),
+                        ))
+                    .toList(),
               ),
               const SizedBox(height: 16),
             ],
@@ -549,18 +563,18 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
             ),
             const SizedBox(height: 8),
             Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: SelectableText(
-                  displayContent,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
               ),
+              child: SelectableText(
+                displayContent,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
           ],
         ),
       ),
@@ -573,4 +587,3 @@ class _VoiceMemoSectionEnhancedState extends State<VoiceMemoSectionEnhanced> {
     return Colors.red;
   }
 }
-

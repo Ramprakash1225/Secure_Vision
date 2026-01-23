@@ -34,12 +34,13 @@ class ResultCard extends StatelessWidget {
             if (imagePath != null)
               Builder(
                 builder: (context) {
-                  final exists = kIsWeb 
-                      ? (imagePath!.startsWith('http') || imagePath!.startsWith('data:'))
+                  final exists = kIsWeb
+                      ? (imagePath!.startsWith('http') ||
+                          imagePath!.startsWith('data:'))
                       : File(imagePath!).existsSync();
-                  
+
                   if (!exists) return const SizedBox.shrink();
-                  
+
                   return Container(
                     width: double.infinity,
                     height: 200,
@@ -50,7 +51,9 @@ class ResultCard extends StatelessWidget {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: kIsWeb || imagePath!.startsWith('http') || imagePath!.startsWith('data:')
+                      child: kIsWeb ||
+                              imagePath!.startsWith('http') ||
+                              imagePath!.startsWith('data:')
                           ? Image.network(
                               imagePath!,
                               fit: BoxFit.contain,
@@ -71,7 +74,8 @@ class ResultCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: _getConfidenceColor(result.confidenceScore).withOpacity(0.1),
+                color: _getConfidenceColor(result.confidenceScore)
+                    .withOpacity(0.1),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: _getConfidenceColor(result.confidenceScore),
@@ -186,4 +190,3 @@ class ResultCard extends StatelessWidget {
     return Colors.red;
   }
 }
-

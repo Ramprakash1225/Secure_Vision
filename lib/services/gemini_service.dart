@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'dart:io' if (dart.library.html) 'dart:html';
+import 'dart:io' if (dart.library.html) 'package:secure_vision/io_stub.dart';
 import 'package:dio/dio.dart';
 import 'package:secure_vision/models/analysis_result.dart';
 import 'package:secure_vision/models/meeting_analysis_result.dart';
