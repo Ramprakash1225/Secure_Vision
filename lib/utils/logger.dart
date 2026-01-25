@@ -28,7 +28,22 @@ class AppLogger {
   }
 
   static void error(String message, [dynamic error, StackTrace? stackTrace]) {
-    _logger.e(message, error: error, stackTrace: stackTrace);
+    // Sanitize error to prevent API key exposure
+    dynamic sanitizedError = error;
+    if (error != null) {
+      final errorString = error.toString();
+      // Remove API key patterns from error messages
+      final sanitized = errorString
+          .replaceAll(
+            RegExp(r'key=[A-Za-z0-9_-]+', caseSensitive: false),
+            'key=***REDACTED***',
+          )
+          .replaceAll(
+            RegExp(r'AIzaSy[A-Za-z0-9_-]+'),
+            'AIzaSy***REDACTED***',
+          );
+      sanitizedError = sanitized != errorString ? sanitized : error;
+    }
+    _logger.e(message, error: sanitizedError, stackTrace: stackTrace);
   }
 }
-

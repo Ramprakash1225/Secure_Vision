@@ -49,4 +49,8 @@ app.*.map.json
 *.key
 secrets/
 lib/utils/config.dart
+master_prompt_Secure_vision
+SECURITY.md
 
+.vercel
+.env*.local

@@ -16,18 +16,20 @@ class GeminiService {
   GeminiService() {
     // Set longer timeouts for AI operations which can take time
     _dio.options.connectTimeout = const Duration(seconds: 60);
-    _dio.options.receiveTimeout = const Duration(seconds: 120); // 2 minutes for image/PDF/voice analysis
+    _dio.options.receiveTimeout =
+        const Duration(seconds: 120); // 2 minutes for image/PDF/voice analysis
     _dio.options.sendTimeout = const Duration(seconds: 60);
   }
 
-  Future<AnalysisResult> analyzeImage(String imagePath, {String languageCode = 'en'}) async {
+  Future<AnalysisResult> analyzeImage(String imagePath,
+      {String languageCode = 'en'}) async {
     try {
       AppLogger.info('Analyzing image: $imagePath in language: $languageCode');
 
       // Read image bytes - handle web and mobile differently
       Uint8List imageBytes;
       String mimeType = 'image/png';
-      
+
       if (kIsWeb) {
         // For web, check if it's a data URL
         if (imagePath.startsWith('data:')) {
@@ -35,13 +37,13 @@ class GeminiService {
           final commaIndex = imagePath.indexOf(',');
           final header = imagePath.substring(0, commaIndex);
           final base64Data = imagePath.substring(commaIndex + 1);
-          
+
           // Extract mime type from header
           final mimeMatch = RegExp(r'data:([^;]+)').firstMatch(header);
           if (mimeMatch != null) {
             mimeType = mimeMatch.group(1) ?? 'image/png';
           }
-          
+
           imageBytes = base64Decode(base64Data);
         } else {
           // Try to fetch as URL
@@ -60,11 +62,11 @@ class GeminiService {
         // Note: On mobile, imagePath is a file path string
         final file = File(imagePath);
         imageBytes = await file.readAsBytes();
-        
+
         // Determine mime type from extension
         final extension = imagePath.split('.').last.toLowerCase();
-        mimeType = extension == 'png' 
-            ? 'image/png' 
+        mimeType = extension == 'png'
+            ? 'image/png'
             : extension == 'jpg' || extension == 'jpeg'
                 ? 'image/jpeg'
                 : 'image/png';
@@ -112,14 +114,9 @@ Instructions:
         'contents': [
           {
             'parts': [
+              {'text': prompt},
               {
-                'text': prompt
-              },
-              {
-                'inline_data': {
-                  'mime_type': mimeType,
-                  'data': base64Image
-                }
+                'inline_data': {'mime_type': mimeType, 'data': base64Image}
               }
             ]
           }
@@ -139,19 +136,22 @@ Instructions:
           headers: {
             'Content-Type': 'application/json',
           },
-          receiveTimeout: const Duration(seconds: 180), // 3 minutes for image analysis
+          receiveTimeout:
+              const Duration(seconds: 180), // 3 minutes for image analysis
           sendTimeout: const Duration(seconds: 60),
         ),
       );
 
       if (response.statusCode == 200 && response.data != null) {
-        final content = response.data['candidates']?[0]?['content']?['parts']?[0]?['text'] ?? '';
-        
+        final content = response.data['candidates']?[0]?['content']?['parts']
+                ?[0]?['text'] ??
+            '';
+
         AppLogger.info('Received response from Gemini API');
-        
+
         // Try to parse JSON from response
         AnalysisResult result = _parseResponse(content, imagePath);
-        
+
         return result;
       } else {
         throw Exception('Invalid response from API: ${response.statusCode}');
@@ -166,7 +166,7 @@ Instructions:
     try {
       // Try to extract JSON from markdown code blocks
       String jsonString = content;
-      
+
       // Remove markdown code blocks if present
       if (jsonString.contains('```json')) {
         final startIndex = jsonString.indexOf('```json') + 7;
@@ -181,7 +181,7 @@ Instructions:
           jsonString = jsonString.substring(startIndex, endIndex).trim();
         }
       }
-      
+
       // Try to parse as JSON
       try {
         final jsonData = jsonDecode(jsonString);
@@ -217,25 +217,36 @@ Instructions:
     double confidenceScore = 0.8;
 
     // Look for summary patterns
-    final summaryMatch = RegExp(r'(?:summary|Summary)[\s:]+(.+?)(?:\n\n|\n\d+\.|$)', caseSensitive: false)
+    final summaryMatch = RegExp(
+            r'(?:summary|Summary)[\s:]+(.+?)(?:\n\n|\n\d+\.|$)',
+            caseSensitive: false)
         .firstMatch(content);
     if (summaryMatch != null) {
       summary = summaryMatch.group(1) ?? '';
     }
 
     // Look for confidence score
-    final confidenceMatch = RegExp(r'(?:confidence|Confidence)[\s:]+(\d+\.?\d*)', caseSensitive: false)
+    final confidenceMatch = RegExp(
+            r'(?:confidence|Confidence)[\s:]+(\d+\.?\d*)',
+            caseSensitive: false)
         .firstMatch(content);
     if (confidenceMatch != null) {
-      confidenceScore = double.tryParse(confidenceMatch.group(1) ?? '0.8') ?? 0.8;
+      confidenceScore =
+          double.tryParse(confidenceMatch.group(1) ?? '0.8') ?? 0.8;
     }
 
     // If no summary found, use first two lines
     if (summary.isEmpty) {
-      final lines = content.split('\n').where((line) => line.trim().isNotEmpty).take(2).toList();
+      final lines = content
+          .split('\n')
+          .where((line) => line.trim().isNotEmpty)
+          .take(2)
+          .toList();
       summary = lines.join(' ');
       if (lines.length > 1) {
-        detailedContent = content.substring(content.indexOf(lines[1]) + lines[1].length).trim();
+        detailedContent = content
+            .substring(content.indexOf(lines[1]) + lines[1].length)
+            .trim();
       }
     }
 
@@ -249,14 +260,16 @@ Instructions:
   }
 
   /// Process voice/audio file and convert to text using Gemini, returning AnalysisResult
-  Future<AnalysisResult> processVoiceAudio(String audioPath, {String languageCode = 'en'}) async {
+  Future<AnalysisResult> processVoiceAudio(String audioPath,
+      {String languageCode = 'en'}) async {
     try {
-      AppLogger.info('Processing voice audio: $audioPath in language: $languageCode');
+      AppLogger.info(
+          'Processing voice audio: $audioPath in language: $languageCode');
 
       // Read audio bytes - handle web and mobile differently
       Uint8List audioBytes;
       String mimeType = 'audio/m4a';
-      
+
       if (kIsWeb) {
         // For web, check if it's a data URL
         if (audioPath.startsWith('data:')) {
@@ -264,13 +277,13 @@ Instructions:
           final commaIndex = audioPath.indexOf(',');
           final header = audioPath.substring(0, commaIndex);
           final base64Data = audioPath.substring(commaIndex + 1);
-          
+
           // Extract mime type from header
           final mimeMatch = RegExp(r'data:([^;]+)').firstMatch(header);
           if (mimeMatch != null) {
             mimeType = mimeMatch.group(1) ?? 'audio/m4a';
           }
-          
+
           audioBytes = base64Decode(base64Data);
         } else {
           // Try to fetch as URL
@@ -288,11 +301,11 @@ Instructions:
         // For mobile platforms - read file directly using dart:io
         final file = File(audioPath);
         audioBytes = await file.readAsBytes();
-        
+
         // Determine mime type from extension
         final extension = audioPath.split('.').last.toLowerCase();
-        mimeType = extension == 'm4a' 
-            ? 'audio/m4a' 
+        mimeType = extension == 'm4a'
+            ? 'audio/m4a'
             : extension == 'mp3'
                 ? 'audio/mpeg'
                 : extension == 'wav'
@@ -342,14 +355,9 @@ Instructions:
         'contents': [
           {
             'parts': [
+              {'text': prompt},
               {
-                'text': prompt
-              },
-              {
-                'inline_data': {
-                  'mime_type': mimeType,
-                  'data': base64Audio
-                }
+                'inline_data': {'mime_type': mimeType, 'data': base64Audio}
               }
             ]
           }
@@ -369,19 +377,22 @@ Instructions:
           headers: {
             'Content-Type': 'application/json',
           },
-          receiveTimeout: const Duration(seconds: 180), // 3 minutes for voice analysis
+          receiveTimeout:
+              const Duration(seconds: 180), // 3 minutes for voice analysis
           sendTimeout: const Duration(seconds: 60),
         ),
       );
 
       if (response.statusCode == 200 && response.data != null) {
-        final content = response.data['candidates']?[0]?['content']?['parts']?[0]?['text'] ?? '';
-        
+        final content = response.data['candidates']?[0]?['content']?['parts']
+                ?[0]?['text'] ??
+            '';
+
         AppLogger.info('Received response from Gemini API for voice');
-        
+
         // Parse response similar to image analysis
         AnalysisResult result = _parseVoiceResponse(content, audioPath);
-        
+
         return result;
       } else {
         throw Exception('Invalid response from API: ${response.statusCode}');
@@ -396,7 +407,7 @@ Instructions:
     try {
       // Try to extract JSON from markdown code blocks
       String jsonString = content;
-      
+
       // Remove markdown code blocks if present
       if (jsonString.contains('```json')) {
         final startIndex = jsonString.indexOf('```json') + 7;
@@ -411,7 +422,7 @@ Instructions:
           jsonString = jsonString.substring(startIndex, endIndex).trim();
         }
       }
-      
+
       // Try to parse as JSON
       try {
         final jsonData = jsonDecode(jsonString);
@@ -424,14 +435,16 @@ Instructions:
         );
       } catch (e) {
         // If JSON parsing fails, extract information from text
-        AppLogger.warning('Could not parse JSON for voice, extracting from text');
+        AppLogger.warning(
+            'Could not parse JSON for voice, extracting from text');
         return _extractVoiceFromText(content, audioPath);
       }
     } catch (e) {
       AppLogger.error('Error parsing voice response', e);
       // Return a default result if parsing fails
       return AnalysisResult(
-        summary: 'Voice transcription completed, but parsing encountered an issue',
+        summary:
+            'Voice transcription completed, but parsing encountered an issue',
         detailedContent: content,
         confidenceScore: 0.5,
         imagePath: audioPath,
@@ -447,25 +460,36 @@ Instructions:
     double confidenceScore = 0.8;
 
     // Look for summary patterns
-    final summaryMatch = RegExp(r'(?:summary|Summary)[\s:]+(.+?)(?:\n\n|\n\d+\.|$)', caseSensitive: false)
+    final summaryMatch = RegExp(
+            r'(?:summary|Summary)[\s:]+(.+?)(?:\n\n|\n\d+\.|$)',
+            caseSensitive: false)
         .firstMatch(content);
     if (summaryMatch != null) {
       summary = summaryMatch.group(1) ?? '';
     }
 
     // Look for confidence score
-    final confidenceMatch = RegExp(r'(?:confidence|Confidence)[\s:]+(\d+\.?\d*)', caseSensitive: false)
+    final confidenceMatch = RegExp(
+            r'(?:confidence|Confidence)[\s:]+(\d+\.?\d*)',
+            caseSensitive: false)
         .firstMatch(content);
     if (confidenceMatch != null) {
-      confidenceScore = double.tryParse(confidenceMatch.group(1) ?? '0.8') ?? 0.8;
+      confidenceScore =
+          double.tryParse(confidenceMatch.group(1) ?? '0.8') ?? 0.8;
     }
 
     // If no summary found, use first two lines
     if (summary.isEmpty) {
-      final lines = content.split('\n').where((line) => line.trim().isNotEmpty).take(2).toList();
+      final lines = content
+          .split('\n')
+          .where((line) => line.trim().isNotEmpty)
+          .take(2)
+          .toList();
       summary = lines.join(' ');
       if (lines.length > 1) {
-        detailedContent = content.substring(content.indexOf(lines[1]) + lines[1].length).trim();
+        detailedContent = content
+            .substring(content.indexOf(lines[1]) + lines[1].length)
+            .trim();
       }
     }
 
@@ -479,13 +503,14 @@ Instructions:
   }
 
   /// Parse PDF file and extract important points
-  Future<AnalysisResult> parsePDF(String pdfPath, {String languageCode = 'en'}) async {
+  Future<AnalysisResult> parsePDF(String pdfPath,
+      {String languageCode = 'en'}) async {
     try {
       AppLogger.info('Parsing PDF: $pdfPath in language: $languageCode');
 
       // Read PDF bytes - handle web and mobile differently
       Uint8List pdfBytes;
-      
+
       if (kIsWeb) {
         // For web, check if it's a data URL
         if (pdfPath.startsWith('data:')) {
@@ -553,9 +578,7 @@ Instructions:
         'contents': [
           {
             'parts': [
-              {
-                'text': prompt
-              },
+              {'text': prompt},
               {
                 'inline_data': {
                   'mime_type': 'application/pdf',
@@ -580,19 +603,22 @@ Instructions:
           headers: {
             'Content-Type': 'application/json',
           },
-          receiveTimeout: const Duration(seconds: 180), // 3 minutes for PDF analysis
+          receiveTimeout:
+              const Duration(seconds: 180), // 3 minutes for PDF analysis
           sendTimeout: const Duration(seconds: 60),
         ),
       );
 
       if (response.statusCode == 200 && response.data != null) {
-        final content = response.data['candidates']?[0]?['content']?['parts']?[0]?['text'] ?? '';
-        
+        final content = response.data['candidates']?[0]?['content']?['parts']
+                ?[0]?['text'] ??
+            '';
+
         AppLogger.info('Received response from Gemini API for PDF');
-        
+
         // Parse response similar to image analysis
         AnalysisResult result = _parseResponse(content, pdfPath);
-        
+
         return result;
       } else {
         throw Exception('Invalid response from API: ${response.statusCode}');
@@ -604,25 +630,27 @@ Instructions:
   }
 
   /// Process short voice note for billing (precise transcription)
-  Future<AnalysisResult> processShortVoiceNote(String audioPath, {String languageCode = 'en'}) async {
+  Future<AnalysisResult> processShortVoiceNote(String audioPath,
+      {String languageCode = 'en'}) async {
     try {
-      AppLogger.info('Processing short voice note: $audioPath in language: $languageCode');
+      AppLogger.info(
+          'Processing short voice note: $audioPath in language: $languageCode');
 
       // Read audio bytes
       Uint8List audioBytes;
       String mimeType = 'audio/m4a';
-      
+
       if (kIsWeb) {
         if (audioPath.startsWith('data:')) {
           final commaIndex = audioPath.indexOf(',');
           final header = audioPath.substring(0, commaIndex);
           final base64Data = audioPath.substring(commaIndex + 1);
-          
+
           final mimeMatch = RegExp(r'data:([^;]+)').firstMatch(header);
           if (mimeMatch != null) {
             mimeType = mimeMatch.group(1) ?? 'audio/m4a';
           }
-          
+
           audioBytes = base64Decode(base64Data);
         } else {
           try {
@@ -638,10 +666,10 @@ Instructions:
       } else {
         final file = File(audioPath);
         audioBytes = await file.readAsBytes();
-        
+
         final extension = audioPath.split('.').last.toLowerCase();
-        mimeType = extension == 'm4a' 
-            ? 'audio/m4a' 
+        mimeType = extension == 'm4a'
+            ? 'audio/m4a'
             : extension == 'mp3'
                 ? 'audio/mpeg'
                 : extension == 'wav'
@@ -692,14 +720,9 @@ Instructions:
         'contents': [
           {
             'parts': [
+              {'text': prompt},
               {
-                'text': prompt
-              },
-              {
-                'inline_data': {
-                  'mime_type': mimeType,
-                  'data': base64Audio
-                }
+                'inline_data': {'mime_type': mimeType, 'data': base64Audio}
               }
             ]
           }
@@ -719,18 +742,22 @@ Instructions:
           headers: {
             'Content-Type': 'application/json',
           },
-          receiveTimeout: const Duration(seconds: 180), // 3 minutes for voice note transcription
+          receiveTimeout: const Duration(
+              seconds: 180), // 3 minutes for voice note transcription
           sendTimeout: const Duration(seconds: 60),
         ),
       );
 
       if (response.statusCode == 200 && response.data != null) {
-        final content = response.data['candidates']?[0]?['content']?['parts']?[0]?['text'] ?? '';
-        
-        AppLogger.info('Received response from Gemini API for short voice note');
-        
+        final content = response.data['candidates']?[0]?['content']?['parts']
+                ?[0]?['text'] ??
+            '';
+
+        AppLogger.info(
+            'Received response from Gemini API for short voice note');
+
         AnalysisResult result = _parseVoiceResponse(content, audioPath);
-        
+
         return result;
       } else {
         throw Exception('Invalid response from API: ${response.statusCode}');
@@ -742,25 +769,27 @@ Instructions:
   }
 
   /// Analyze meeting conversation with summary, popular words, and important points
-  Future<MeetingAnalysisResult> analyzeMeetingConversation(String audioPath, {String languageCode = 'en'}) async {
+  Future<MeetingAnalysisResult> analyzeMeetingConversation(String audioPath,
+      {String languageCode = 'en'}) async {
     try {
-      AppLogger.info('Analyzing meeting conversation: $audioPath in language: $languageCode');
+      AppLogger.info(
+          'Analyzing meeting conversation: $audioPath in language: $languageCode');
 
       // Read audio bytes
       Uint8List audioBytes;
       String mimeType = 'audio/m4a';
-      
+
       if (kIsWeb) {
         if (audioPath.startsWith('data:')) {
           final commaIndex = audioPath.indexOf(',');
           final header = audioPath.substring(0, commaIndex);
           final base64Data = audioPath.substring(commaIndex + 1);
-          
+
           final mimeMatch = RegExp(r'data:([^;]+)').firstMatch(header);
           if (mimeMatch != null) {
             mimeType = mimeMatch.group(1) ?? 'audio/m4a';
           }
-          
+
           audioBytes = base64Decode(base64Data);
         } else {
           try {
@@ -776,10 +805,10 @@ Instructions:
       } else {
         final file = File(audioPath);
         audioBytes = await file.readAsBytes();
-        
+
         final extension = audioPath.split('.').last.toLowerCase();
-        mimeType = extension == 'm4a' 
-            ? 'audio/m4a' 
+        mimeType = extension == 'm4a'
+            ? 'audio/m4a'
             : extension == 'mp3'
                 ? 'audio/mpeg'
                 : extension == 'wav'
@@ -820,14 +849,9 @@ Instructions:
         'contents': [
           {
             'parts': [
+              {'text': prompt},
               {
-                'text': prompt
-              },
-              {
-                'inline_data': {
-                  'mime_type': mimeType,
-                  'data': base64Audio
-                }
+                'inline_data': {'mime_type': mimeType, 'data': base64Audio}
               }
             ]
           }
@@ -847,16 +871,20 @@ Instructions:
           headers: {
             'Content-Type': 'application/json',
           },
-          receiveTimeout: const Duration(seconds: 180), // 3 minutes for meeting analysis
+          receiveTimeout:
+              const Duration(seconds: 180), // 3 minutes for meeting analysis
           sendTimeout: const Duration(seconds: 60),
         ),
       );
 
       if (response.statusCode == 200 && response.data != null) {
-        final content = response.data['candidates']?[0]?['content']?['parts']?[0]?['text'] ?? '';
-        
-        AppLogger.info('Received response from Gemini API for meeting analysis');
-        
+        final content = response.data['candidates']?[0]?['content']?['parts']
+                ?[0]?['text'] ??
+            '';
+
+        AppLogger.info(
+            'Received response from Gemini API for meeting analysis');
+
         return _parseMeetingResponse(content, audioPath);
       } else {
         throw Exception('Invalid response from API: ${response.statusCode}');
@@ -867,11 +895,12 @@ Instructions:
     }
   }
 
-  MeetingAnalysisResult _parseMeetingResponse(String content, String audioPath) {
+  MeetingAnalysisResult _parseMeetingResponse(
+      String content, String audioPath) {
     try {
       // Try to extract JSON from markdown code blocks
       String jsonString = content;
-      
+
       // Remove markdown code blocks if present
       if (jsonString.contains('```json')) {
         final startIndex = jsonString.indexOf('```json') + 7;
@@ -886,7 +915,7 @@ Instructions:
           jsonString = jsonString.substring(startIndex, endIndex).trim();
         }
       }
-      
+
       // Try to parse as JSON
       try {
         final jsonData = jsonDecode(jsonString);
@@ -901,7 +930,8 @@ Instructions:
         );
       } catch (e) {
         // If JSON parsing fails, extract information from text
-        AppLogger.warning('Could not parse JSON for meeting, extracting from text');
+        AppLogger.warning(
+            'Could not parse JSON for meeting, extracting from text');
         return _extractMeetingFromText(content, audioPath);
       }
     } catch (e) {
@@ -918,7 +948,8 @@ Instructions:
     }
   }
 
-  MeetingAnalysisResult _extractMeetingFromText(String content, String audioPath) {
+  MeetingAnalysisResult _extractMeetingFromText(
+      String content, String audioPath) {
     String summary = '';
     String detailedTranscription = content;
     List<String> importantPoints = [];
@@ -926,18 +957,25 @@ Instructions:
     double confidenceScore = 0.8;
 
     // Try to extract summary
-    final summaryMatch = RegExp(r'(?:summary|Summary)[\s:]+(.+?)(?:\n\n|\n(?:important|popular|detailed))', caseSensitive: false, dotAll: true)
+    final summaryMatch = RegExp(
+            r'(?:summary|Summary)[\s:]+(.+?)(?:\n\n|\n(?:important|popular|detailed))',
+            caseSensitive: false,
+            dotAll: true)
         .firstMatch(content);
     if (summaryMatch != null) {
       summary = summaryMatch.group(1)?.trim() ?? '';
     }
 
     // Try to extract important points
-    final pointsMatch = RegExp(r'(?:important points?|key points?)[\s:]+(.+?)(?:\n\n|\n(?:popular|summary|detailed))', caseSensitive: false, dotAll: true)
+    final pointsMatch = RegExp(
+            r'(?:important points?|key points?)[\s:]+(.+?)(?:\n\n|\n(?:popular|summary|detailed))',
+            caseSensitive: false,
+            dotAll: true)
         .firstMatch(content);
     if (pointsMatch != null) {
       final pointsText = pointsMatch.group(1) ?? '';
-      importantPoints = pointsText.split('\n')
+      importantPoints = pointsText
+          .split('\n')
           .where((line) => line.trim().isNotEmpty)
           .map((line) => line.trim().replaceAll(RegExp(r'^[-•\d.\s]+'), ''))
           .where((line) => line.isNotEmpty)
@@ -945,11 +983,15 @@ Instructions:
     }
 
     // Try to extract popular words
-    final wordsMatch = RegExp(r'(?:popular words?|frequent words?)[\s:]+(.+?)(?:\n\n|$)', caseSensitive: false, dotAll: true)
+    final wordsMatch = RegExp(
+            r'(?:popular words?|frequent words?)[\s:]+(.+?)(?:\n\n|$)',
+            caseSensitive: false,
+            dotAll: true)
         .firstMatch(content);
     if (wordsMatch != null) {
       final wordsText = wordsMatch.group(1) ?? '';
-      popularWords = wordsText.split(RegExp(r'[,;\n]'))
+      popularWords = wordsText
+          .split(RegExp(r'[,;\n]'))
           .map((word) => word.trim())
           .where((word) => word.isNotEmpty)
           .toList();
@@ -957,7 +999,11 @@ Instructions:
 
     // If no summary found, use first paragraph
     if (summary.isEmpty) {
-      final lines = content.split('\n').where((line) => line.trim().isNotEmpty).take(3).toList();
+      final lines = content
+          .split('\n')
+          .where((line) => line.trim().isNotEmpty)
+          .take(3)
+          .toList();
       summary = lines.join(' ');
     }
 
@@ -972,4 +1018,3 @@ Instructions:
     );
   }
 }
-

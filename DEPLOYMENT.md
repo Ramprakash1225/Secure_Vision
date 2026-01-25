@@ -64,13 +64,51 @@ Create a `vercel.json` file in the root directory:
 }
 ```
 
-## Environment Variables
+## Environment Variables & Security
 
-For production, consider moving the Gemini API key to environment variables:
+### ⚠️ IMPORTANT: API Key Security
 
-1. In Vercel Dashboard, go to Project Settings > Environment Variables
-2. Add: `GEMINI_API_KEY` with your API key
-3. Update `lib/utils/config.dart` to read from environment variables
+**Never commit API keys to version control!** The `lib/utils/config.dart` file is gitignored for security.
+
+### Setting Up Environment Variables in Vercel
+
+For production deployment, you have two options:
+
+#### Option 1: Current Setup (Local Config File)
+The current setup uses `lib/utils/config.dart` which is gitignored:
+- ✅ Works for local development
+- ⚠️ For production, the API key is embedded in the build
+- ⚠️ Less secure for public deployments
+
+**To use this approach:**
+1. Ensure `lib/utils/config.dart` contains your API key (already gitignored)
+2. Build and deploy normally
+3. The API key will be in the compiled JavaScript (visible in browser)
+
+#### Option 2: Backend Proxy (Recommended for Production)
+For maximum security, create a backend API that proxies requests:
+
+1. Create a serverless function in Vercel (e.g., `api/gemini-proxy.ts`)
+2. Store API key in Vercel Environment Variables
+3. Update `GeminiService` to call your proxy endpoint instead of Gemini directly
+4. API key never reaches the client
+
+**To set up Vercel Environment Variables:**
+1. Go to Vercel Dashboard > Your Project > Settings > Environment Variables
+2. Add: `GEMINI_API_KEY` = `your_api_key_here`
+3. Select environments: Production, Preview, Development
+4. Use in your serverless functions via `process.env.GEMINI_API_KEY`
+
+### Security Checklist Before Deployment
+
+- [ ] Verify `lib/utils/config.dart` is in `.gitignore` ✅
+- [ ] Verify no API keys in tracked files ✅
+- [ ] Set up Vercel environment variables (if using backend proxy)
+- [ ] Test deployment in preview environment first
+- [ ] Monitor API usage after deployment
+- [ ] Review SECURITY.md for best practices
+
+See `SECURITY.md` for detailed security guidelines.
 
 ## Building Android APK
 

@@ -17,15 +17,11 @@ follow the bolow instructions
 8. Have toggle buttons for tamil and hindi and display the ouptut in the respective languages 
 9. Have a multiple input boxes to upload a multiple images for analysis  by having proper add image button. start with atleast one image input upload box
 10. Have another functionality for recording voice memo and converting in to text content and followinhg all the above guide lines 
-11. Use the following credential and use the best model as suitable 
-gemini AI  key :  AIzaSyA7oGlXXkoAHAY1p-Nqy_urVG8DK_L37Bw
+11. Use the Gemini API key from secure configuration (lib/utils/config.dart) and use the best model as suitable 
 12. Build the appplication test for all the functionality with sample data and ensure no link is broken. 
 13. Create a logo folder and place the attached logo and create  the application branding and styling as per the provided company logo and create all the features of the application as accordingly.
-13. Ensure appropriate logging and friendly contextual user friendly error messages rather than techinical
-13. Deploy the application in vercel cloud using the following credentials 
-user id : "uZCu2awZpd4lsTVfOBridbT3".
-
-vercel token : P1wZsisSXR5cbG6EVII5VaPV
+14. Ensure appropriate logging and friendly contextual user friendly error messages rather than techinical
+15. Deploy the application in vercel cloud using secure environment variables (see DEPLOYMENT.md for instructions)
 
 
 
@@ -38,8 +34,5 @@ i dont want any instructions for me to execute seperately and  do it your self a
 
 
 
-create a image parcing web application for the company 'Secure Vision' when image is uploaded and give a summary and inference and deploy and launch in vercel credential 
-vercel user id : "uZCu2awZpd4lsTVfOBridbT3".
-gemini key : AIzaSyA7oGlXXkoAHAY1p-Nqy_urVG8DK_L37Bw
- 
+create a image parcing web application for the company 'Secure Vision' when image is uploaded and give a summary and inference and deploy and launch in vercel using secure environment variables  
 
